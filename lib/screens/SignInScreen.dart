@@ -190,11 +190,7 @@ class SignInScreenState extends State<SignInScreen> {
                   SizedBox(height: context.statusBarHeight + 16),
                   ClipRRect(borderRadius: radius(50), child: Image.asset(ic_app_logo, width: 100, height: 100)),
                   SizedBox(height: 16),
-                  InkWell(
-                      onTap: () {
-                        throw Exception("CHECKING  EXCEPTION::::");
-                      },
-                      child: Text(language.welcome, style: boldTextStyle(size: 22))),
+                  Text(language.welcome, style: boldTextStyle(size: 22)),
                   RichText(
                     text: TextSpan(
                       children: [
