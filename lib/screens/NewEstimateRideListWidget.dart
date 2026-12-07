@@ -141,7 +141,12 @@ class NewestimateridelistwidgetState extends State<Newestimateridelistwidget> wi
     }
   }
 
+  bool canTopUp = false;
+
   void init() async {
+    hasOnlinePayment().then((value) {
+      if (mounted) setState(() => canTopUp = value);
+    });
     sourceIcon = await getResizedMarker(SourceIcon);
     driverIcon = await getResizedMarker(DriverIcon);
     destinationIcon = await getResizedMarker(DestinationIcon);
@@ -1508,7 +1513,7 @@ class NewestimateridelistwidgetState extends State<Newestimateridelistwidget> wi
               child: Row(
                 children: [
                   Expanded(child: Text(language.lblLessWalletAmount, style: boldTextStyle(size: 12, color: Colors.red, letterSpacing: 0.5, weight: FontWeight.w500))),
-                  if (mSelectServiceAmount != null && paymentMethodType != CASH_WALLET && paymentMethodType == WALLET && double.parse(mSelectServiceAmount!) >= mTotalAmount.toDouble())
+                  if (canTopUp && mSelectServiceAmount != null && paymentMethodType != CASH_WALLET && paymentMethodType == WALLET && double.parse(mSelectServiceAmount!) >= mTotalAmount.toDouble())
                     inkWellWidget(
                       onTap: () {
                         oldPaymentType = paymentMethodType;

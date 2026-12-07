@@ -19,6 +19,8 @@ class WalletScreenState extends State<WalletScreen> {
 
   num totalAmount = 0;
 
+  bool canTopUp = false;
+
   UserBankAccount? userBankAccount;
 
   @override
@@ -43,6 +45,10 @@ class WalletScreenState extends State<WalletScreen> {
   void init() async {
     getBankDetail();
     getWalletListApi();
+    hasOnlinePayment().then((value) {
+      canTopUp = value;
+      setState(() {});
+    });
   }
 
   getWalletListApi() async {
@@ -260,8 +266,8 @@ class WalletScreenState extends State<WalletScreen> {
                   },
                 ),
               ),
-            if (totalAmount > 0) SizedBox(width: 16),
-            Expanded(
+            if (totalAmount > 0 && canTopUp) SizedBox(width: 16),
+            if (canTopUp) Expanded(
               child: AppButtonWidget(
                 text: language.addMoney,
                 onTap: () {

@@ -34,11 +34,17 @@ class RidePaymentDetailScreenState extends State<RidePaymentDetailScreen> {
 
   num riderWalletBalance = 0;
 
+  bool canTopUp = false;
+
   @override
   void initState() {
     super.initState();
 
     init();
+    hasOnlinePayment().then((value) {
+      canTopUp = value;
+      if (mounted) setState(() {});
+    });
   }
 
   void init() async {
@@ -306,8 +312,8 @@ class RidePaymentDetailScreenState extends State<RidePaymentDetailScreen> {
                                                   ),
                                                 )),
                                           ),
-                                          SizedBox(width: 16),
-                                          Expanded(
+                                          if (canTopUp) SizedBox(width: 16),
+                                          if (canTopUp) Expanded(
                                             child: inkWellWidget(
                                                 onTap: () {
                                                   isCashPayment = false;

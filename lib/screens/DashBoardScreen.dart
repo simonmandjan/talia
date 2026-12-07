@@ -483,7 +483,8 @@ class DashBoardScreenState extends State<DashBoardScreen> with SingleTickerProvi
                       },
                     ),
                     SizedBox(height: 24),
-                    ClipRRect(
+                    // iOS apps must not link to Google Play (App Store guideline 2.3.10).
+                    if (Platform.isAndroid) ClipRRect(
                       borderRadius: BorderRadius.circular(defaultRadius),
                       child: inkWellWidget(
                         onTap: () {

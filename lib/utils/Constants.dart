@@ -147,21 +147,11 @@ const OTHERS = 'Others';
 //endregion
 
 //region paymentType
-const PAYMENT_TYPE_STRIPE = 'stripe';
-const PAYMENT_TYPE_RAZORPAY = 'razorpay';
-const PAYMENT_TYPE_PAYSTACK = 'paystack';
-const PAYMENT_TYPE_FLUTTERWAVE = 'flutterwave';
-const PAYMENT_TYPE_PAYPAL = 'paypal';
-const PAYMENT_TYPE_PAYTABS = 'paytabs';
-const PAYMENT_TYPE_MERCADOPAGO = 'mercadopago';
-const PAYMENT_TYPE_PAYTM = 'paytm';
-const PAYMENT_TYPE_MYFATOORAH = 'myfatoorah';
 const PAYMENT_TYPE_MONEROO = 'moneroo';
 const PAYMENT_TYPE_SEBPAY = 'sebpay';
 const PAYMENT_TYPE_AIRTEL_TCHAD = 'airtel_tchad';
 const PAYMENT_TYPE_MOOV_TCHAD = 'moov_tchad';
 
-const stripeURL = 'https://api.stripe.com/v1/payment_intents';
 //endregion
 
 var errorThisFieldRequired = 'This field is required';
@@ -256,8 +246,6 @@ var errorSomethingWentWrong = 'Something Went Wrong';
 var rideNotFound = "Ride Not Detected";
 
 var demoEmail = 'joy58@gmail.com';
-const mRazorDescription = mAppName;
-const mStripeIdentifier = 'IN';
 
 const tripTypeList = [tripTypeRegular, tripTypeAirportPickup, tripTypeAirportDropoff, tripTypeZoneWise, tripTypeZoneToAirport, tripTypeAirportToZone];
 

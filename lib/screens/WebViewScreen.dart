@@ -11,7 +11,7 @@ class WebViewScreen extends StatefulWidget {
   WebViewScreen({
     this.mInitialUrl,
     this.onClick,
-    this.title = "Paypal",
+    this.title = "Payment",
     this.successUrlContains = "https://www.google.com",
     this.cancelUrlContains = "https://login.yahoo.com",
   });
