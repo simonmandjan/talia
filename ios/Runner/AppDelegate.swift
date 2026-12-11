@@ -10,7 +10,7 @@ import Firebase
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
   FirebaseApp.configure()
-    GMSServices.provideAPIKey("<YOUR_GOOGLE_MAP_API_KEY_IOS>")
+    GMSServices.provideAPIKey("AIzaSyClCWtt7EeE8t6a7IoWhZvmcx7mG3un20Q")
     GeneratedPluginRegistrant.register(with: self)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }

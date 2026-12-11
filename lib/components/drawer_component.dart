@@ -119,14 +119,6 @@ class _DrawerComponentState extends State<DrawerComponent> {
                       }),
                 DrawerWidget(
                     paddingApply: true,
-                    title: language.mightyCoinHistory,
-                    iconData: ic_earn,
-                    onTap: () {
-                      Navigator.pop(context);
-                      launchScreen(context, CoinWalletListScreen(), pageRouteAnimation: PageRouteAnimation.Slide);
-                    }),
-                DrawerWidget(
-                    paddingApply: true,
                     title: language.earned_reward,
                     iconData: ic_reward,
                     onTap: () {

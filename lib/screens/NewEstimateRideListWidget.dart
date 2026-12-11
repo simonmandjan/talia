@@ -102,12 +102,6 @@ class NewestimateridelistwidgetState extends State<Newestimateridelistwidget> wi
   LatLng? lastSentLocation;
   LatLng? riderLocation;
 
-  // COIN FEATURE VARIABLES - ADDED
-  int usedCoins = 0;
-  bool useCoinsEnabled = false;
-  num totalCoins = 0;
-  double coinDiscount = 0.0;
-
   @override
   void initState() {
     super.initState();
@@ -141,12 +135,7 @@ class NewestimateridelistwidgetState extends State<Newestimateridelistwidget> wi
     }
   }
 
-  bool canTopUp = false;
-
   void init() async {
-    hasOnlinePayment().then((value) {
-      if (mounted) setState(() => canTopUp = value);
-    });
     sourceIcon = await getResizedMarker(SourceIcon);
     driverIcon = await getResizedMarker(DriverIcon);
     destinationIcon = await getResizedMarker(DestinationIcon);
@@ -402,9 +391,6 @@ class NewestimateridelistwidgetState extends State<Newestimateridelistwidget> wi
       serviceList.clear();
       value.data!.sort((a, b) => a.totalAmount!.compareTo(b.totalAmount!));
       serviceList.addAll(value.data!);
-      if (value.totalCoins != null) {
-        totalCoins = value.totalCoins!;
-      }
       if (serviceList.isNotEmpty) {
         locationDistance = serviceList[0].dropoffDistanceInKm!.toDouble();
         if (serviceList[0].distanceUnit == DISTANCE_TYPE_KM) {
@@ -452,7 +438,6 @@ class NewestimateridelistwidgetState extends State<Newestimateridelistwidget> wi
       "drop_airport_id": widget.is_taxi_service != true || tripDetail == null ? "" : tripDetail["drop_airport_id"] ?? "",
       "trip_type": widget.is_taxi_service != true || tripDetail == null ? "" : tripDetail["trip_type"] ?? "",
       if (promoCode.text.trim().isNotEmpty) "coupon_code": promoCode.text.trim(),
-      if (useCoinsEnabled && usedCoins > 0) "use_coins": usedCoins, // ADDED FOR COINS
     };
     if (widget.multiDropObj != null) {
       var dataJustCheck = [];
@@ -474,9 +459,6 @@ class NewestimateridelistwidgetState extends State<Newestimateridelistwidget> wi
       serviceList.clear();
       value.data!.sort((a, b) => a.totalAmount!.compareTo(b.totalAmount!));
       serviceList.addAll(value.data!);
-      if (value.totalCoins != null) {
-        totalCoins = value.totalCoins!;
-      }
       if (serviceList.isNotEmpty) {
         locationDistance = serviceList[0].dropoffDistanceInKm!.toDouble();
         if (serviceList[0].distanceUnit == DISTANCE_TYPE_KM) {
@@ -509,58 +491,6 @@ class NewestimateridelistwidgetState extends State<Newestimateridelistwidget> wi
       appStore.setLoading(false);
       toast(error.toString());
     });
-  }
-
-  // COIN SELECTION DIALOG METHOD - ADDED
-  // Future<void> showCoinSelectionDialog() async {
-  //   if (totalCoins <= 0) {
-  //     toast("You don't have any coins available");
-  //     return;
-  //   }
-  //
-  //   showDialog(
-  //     context: context,
-  //     builder: (context) => CoinSelectionDialog(
-  //       totalCoins: totalCoins,
-  //       rideAmount: double.parse(mSelectServiceAmount ?? '0'),
-  //       coinValue: 1, // 1 coin = 1 currency unit, adjust as needed
-  //       onConfirm: (selectedCoins) {
-  //         setState(() {
-  //           usedCoins = selectedCoins;
-  //           useCoinsEnabled = selectedCoins > 0;
-  //           coinDiscount = selectedCoins.toDouble();
-  //         });
-  //         // Call API to recalculate price with coins
-  //         getCouponNewService();
-  //       },
-  //     ),
-  //   );
-  // }
-
-  Future<void> showCoinSelectionBottomSheet() async {
-    if (totalCoins <= 0) {
-      toast(language.dontHaveAnyCoins);
-      return;
-    }
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => CoinSelectionDialog(
-        totalCoins: totalCoins,
-        rideAmount: double.parse(mSelectServiceAmount ?? '0'),
-        coinValue: 1,
-        onConfirm: (selectedCoins) {
-          setState(() {
-            usedCoins = selectedCoins;
-            useCoinsEnabled = selectedCoins > 0;
-            coinDiscount = selectedCoins.toDouble();
-          });
-          getCouponNewService();
-        },
-      ),
-    );
   }
 
   Future<void> setPolyLinesDriver({
@@ -944,97 +874,6 @@ class NewestimateridelistwidgetState extends State<Newestimateridelistwidget> wi
     );
   }
 
-  // COIN SELECTION UI WIDGET - ADDED
-  Widget coinSelectionWidget() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: InkWell(
-        onTap: () {
-          if (coinDiscount > 0) {
-            toast(language.removeExistingCoins);
-          } else {
-            showCoinSelectionBottomSheet();
-          }
-        },
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: dividerColor),
-            borderRadius: BorderRadius.circular(defaultRadius),
-            color: useCoinsEnabled ? primaryColor.withOpacity(0.05) : Colors.white,
-          ),
-          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          child: Row(
-            children: [
-              Container(
-                padding: EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: primaryColor.withOpacity(0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Image.asset(
-                  ic_coin,
-                  height: 24,
-                ),
-              ),
-              SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      useCoinsEnabled && usedCoins > 0 ? '$usedCoins ${language.coinsApplied}' : language.useCoins,
-                      style: boldTextStyle(
-                        size: 14,
-                        color: useCoinsEnabled ? primaryColor : textPrimaryColorGlobal,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      useCoinsEnabled && usedCoins > 0 ? '${language.saveAmount} ${coinDiscount.toString()}' : '${language.youHave} $totalCoins ${language.coinsAvailable}',
-                      style: secondaryTextStyle(
-                        size: 12,
-                        color: useCoinsEnabled ? primaryColor : textSecondaryColorGlobal,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (useCoinsEnabled && usedCoins > 0)
-                InkWell(
-                  onTap: () {
-                    setState(() {
-                      usedCoins = 0;
-                      useCoinsEnabled = false;
-                      coinDiscount = 0.0;
-                    });
-                    // Refresh prices without coins
-                    getCouponNewService();
-                  },
-                  child: Container(
-                    padding: EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.red.withOpacity(0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.close,
-                      size: 16,
-                      color: Colors.red,
-                    ),
-                  ),
-                )
-              else
-                Icon(
-                  Icons.chevron_right,
-                  color: textSecondaryColorGlobal,
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -1364,7 +1203,6 @@ class NewestimateridelistwidgetState extends State<Newestimateridelistwidget> wi
   }
 
   Widget serviceSelectWidget() {
-    print("totalCoins ${totalCoins}");
     if (!widget.pickupTimeValue.isEmptyOrNull) {
       DateTime parsedDate = DateTime.parse(widget.pickupTimeValue ?? "");
 
@@ -1513,27 +1351,10 @@ class NewestimateridelistwidgetState extends State<Newestimateridelistwidget> wi
               child: Row(
                 children: [
                   Expanded(child: Text(language.lblLessWalletAmount, style: boldTextStyle(size: 12, color: Colors.red, letterSpacing: 0.5, weight: FontWeight.w500))),
-                  if (canTopUp && mSelectServiceAmount != null && paymentMethodType != CASH_WALLET && paymentMethodType == WALLET && double.parse(mSelectServiceAmount!) >= mTotalAmount.toDouble())
-                    inkWellWidget(
-                      onTap: () {
-                        oldPaymentType = paymentMethodType;
-                        launchScreen(context, WalletScreen()).then((value) {
-                          init();
-                        });
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(border: Border.all(color: dividerColor), color: primaryColor, borderRadius: radius()),
-                        child: Text(language.addMoney, style: primaryTextStyle(size: 14, color: Colors.white)),
-                      ),
-                    )
                 ],
               ),
             ),
           ),
-
-        // COIN SELECTION WIDGET - ADDED
-        if (totalCoins > 0) coinSelectionWidget(),
 
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1956,7 +1777,6 @@ class NewestimateridelistwidgetState extends State<Newestimateridelistwidget> wi
       "status": NEW_RIDE_REQUESTED,
       "payment_type": paymentMethodType == CASH_WALLET ? CASH : paymentMethodType,
       if (promoCode.text.isNotEmpty) "coupon_code": promoCode.text,
-      if (useCoinsEnabled && usedCoins > 0) "use_coins": usedCoins, // ADDED FOR COINS
       "is_schedule": schduleRideDateTime == null && formattedTime.isEmptyOrNull ? 0 : 1,
       "schedule_datetime": schduleRideDateTime == null && formattedTime.isEmptyOrNull
           ? null
@@ -2095,452 +1915,5 @@ class NewestimateridelistwidgetState extends State<Newestimateridelistwidget> wi
       launchScreen(getContext, DashBoardScreen(), isNewTask: true);
       log(error.toString());
     });
-  }
-}
-
-// COIN SELECTION DIALOG WIDGET - ADD THIS CLASS AT THE END OF FILE
-class CoinSelectionDialog extends StatefulWidget {
-  final num totalCoins;
-  final double rideAmount;
-  final int coinValue;
-  final Function(int selectedCoins) onConfirm;
-
-  const CoinSelectionDialog({
-    Key? key,
-    required this.totalCoins,
-    required this.rideAmount,
-    this.coinValue = 1,
-    required this.onConfirm,
-  }) : super(key: key);
-
-  @override
-  State<CoinSelectionDialog> createState() => _CoinSelectionDialogState();
-}
-
-class _CoinSelectionDialogState extends State<CoinSelectionDialog> {
-  late TextEditingController _coinsController;
-  int selectedCoins = 0;
-  double discountAmount = 0.0;
-  int maxUsableCoins = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _coinsController = TextEditingController();
-
-    maxUsableCoins = widget.totalCoins.toInt() < widget.rideAmount.toInt() ? widget.totalCoins.toInt() : widget.rideAmount.toInt();
-  }
-
-  @override
-  void dispose() {
-    _coinsController.dispose();
-    super.dispose();
-  }
-
-  void _updateCoins(String value) {
-    if (value.isEmpty) {
-      setState(() {
-        selectedCoins = 0;
-        discountAmount = 0.0;
-      });
-      return;
-    }
-
-    int coins = int.tryParse(value) ?? 0;
-
-    if (coins > maxUsableCoins) {
-      coins = maxUsableCoins;
-      _coinsController.text = coins.toString();
-      _coinsController.selection = TextSelection.fromPosition(
-        TextPosition(offset: _coinsController.text.length),
-      );
-    }
-
-    setState(() {
-      selectedCoins = coins;
-      discountAmount = coins * widget.coinValue.toDouble();
-    });
-  }
-
-  void _setCoinsPercentage(double percentage) {
-    int coins = (maxUsableCoins * percentage).toInt();
-    _coinsController.text = coins.toString();
-    _updateCoins(coins.toString());
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final primaryColor = Theme.of(context).primaryColor;
-
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: 15, horizontal: 15),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(20),
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  language.useCoins,
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: Icon(Icons.close, color: Colors.grey),
-                  padding: EdgeInsets.zero,
-                  constraints: BoxConstraints(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: primaryColor.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: primaryColor,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Image.asset(
-                      ic_coin,
-                      height: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          language.availableCoins,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${widget.totalCoins} ${language.coins}',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: primaryColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        language.maxUsable,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '$maxUsableCoins ${language.coins}',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              language.enterCoinsToUse,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _coinsController,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: _updateCoins,
-              decoration: InputDecoration(
-                hintText: language.enterCoins,
-                prefixIcon: Image.asset(
-                  ic_coin,
-                  scale: 20,
-                ),
-                suffixIcon: selectedCoins > 0
-                    ? IconButton(
-                  icon: Icon(Icons.clear, color: Colors.grey),
-                  onPressed: () {
-                    _coinsController.clear();
-                    _updateCoins('');
-                  },
-                )
-                    : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey[300]!),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey[300]!),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: primaryColor, width: 2),
-                ),
-                filled: true,
-                fillColor: Colors.grey[50],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              language.quickSelect,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: _QuickSelectButton(
-                    label: '25%',
-                    onTap: () => _setCoinsPercentage(0.25),
-                    primaryColor: primaryColor,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _QuickSelectButton(
-                    label: '50%',
-                    onTap: () => _setCoinsPercentage(0.50),
-                    primaryColor: primaryColor,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _QuickSelectButton(
-                    label: '75%',
-                    onTap: () => _setCoinsPercentage(0.75),
-                    primaryColor: primaryColor,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _QuickSelectButton(
-                    label: language.lblMax,
-                    onTap: () => _setCoinsPercentage(1.0),
-                    primaryColor: primaryColor,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            if (selectedCoins > 0)
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.green.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.green.withOpacity(0.3),
-                    width: 1,
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          language.rideAmount,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey[700],
-                          ),
-                        ),
-                        Text(
-                          widget.rideAmount.toStringAsFixed(2),
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          language.coinDiscount,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.green[700],
-                          ),
-                        ),
-                        Text(
-                          '-${discountAmount.toStringAsFixed(2)}',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.green[700],
-                          ),
-                        ),
-                      ],
-                    ),
-                    Divider(height: 16, color: Colors.grey[300]),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          language.finalAmount,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        Text(
-                          (widget.rideAmount - discountAmount).toStringAsFixed(2),
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: primaryColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      side: BorderSide(color: Colors.grey[300]!),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Text(
-                      language.cancel,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.grey[700],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: ElevatedButton(
-                    onPressed: selectedCoins > 0
-                        ? () {
-                      widget.onConfirm(selectedCoins);
-                      Navigator.pop(context);
-                    }
-                        : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryColor,
-                      disabledBackgroundColor: Colors.grey[300],
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Text(
-                      '${language.apply} ${selectedCoins > 0 ? "$selectedCoins ${language.coins}" : ""}',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickSelectButton extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-  final Color primaryColor;
-
-  const _QuickSelectButton({
-    required this.label,
-    required this.onTap,
-    required this.primaryColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          border: Border.all(color: primaryColor.withOpacity(0.5)),
-          borderRadius: BorderRadius.circular(8),
-          color: Colors.white,
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: primaryColor,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

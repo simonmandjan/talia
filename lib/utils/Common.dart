@@ -6,8 +6,9 @@ import 'package:http/http.dart' as http;
 import '../manage_imports.dart';
 
 String? getDriverAppStoreUrl() {
-  if (driverAppVersionInfo == null) return null;
-  final url = Platform.isAndroid ? driverAppVersionInfo['playstore_url'] : driverAppVersionInfo['appstore_url'];
+  // Android only: Talia Driver is not on the App Store yet, and a URL coming from the server could point anywhere (App Review 5.6).
+  if (!Platform.isAndroid || driverAppVersionInfo == null) return null;
+  final url = driverAppVersionInfo['playstore_url'];
   if (url == null || url.toString().trim().isEmpty) return null;
   return url.toString();
 }

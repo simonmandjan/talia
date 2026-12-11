@@ -146,14 +146,6 @@ const DEBIT = 'debit';
 const OTHERS = 'Others';
 //endregion
 
-//region paymentType
-const PAYMENT_TYPE_MONEROO = 'moneroo';
-const PAYMENT_TYPE_SEBPAY = 'sebpay';
-const PAYMENT_TYPE_AIRTEL_TCHAD = 'airtel_tchad';
-const PAYMENT_TYPE_MOOV_TCHAD = 'moov_tchad';
-
-//endregion
-
 var errorThisFieldRequired = 'This field is required';
 
 //region Ride Status

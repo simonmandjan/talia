@@ -169,48 +169,8 @@ Future<WalletListModel> getWalletList({required int page}) async {
   return WalletListModel.fromJson(await handleResponse(await buildHttpResponse('wallet-list?page=$page', method: HttpMethod.GET)));
 }
 
-Future<PaymentListModel> getPaymentList() async {
-  return PaymentListModel.fromJson(await handleResponse(await buildHttpResponse('payment-gateway-list?status=1', method: HttpMethod.GET)));
-}
-
 Future<LDBaseResponse> saveWallet(Map request) async {
   return LDBaseResponse.fromJson(await handleResponse(await buildHttpResponse('save-wallet', method: HttpMethod.POST, request: request)));
-}
-
-Future<SebPayCountriesResponse> sebPayGetCountries() async {
-  return SebPayCountriesResponse.fromJson(await handleResponse(await buildHttpResponse('sebpay/countries', method: HttpMethod.GET)));
-}
-
-Future<SebPayOperatorsResponse> sebPayGetOperators(String country) async {
-  return SebPayOperatorsResponse.fromJson(await handleResponse(await buildHttpResponse('sebpay/operators?country=$country', method: HttpMethod.GET)));
-}
-
-Future<SebPayCollectionResponse> sebPayCreateCollection(Map request) async {
-  return SebPayCollectionResponse.fromJson(await handleResponse(await buildHttpResponse('sebpay/collections', method: HttpMethod.POST, request: request)));
-}
-
-Future<SebPayCollectionResponse> sebPayGetCollection(String transactionId) async {
-  return SebPayCollectionResponse.fromJson(await handleResponse(await buildHttpResponse('sebpay/collections/$transactionId', method: HttpMethod.GET)));
-}
-
-Future<AirtelCollectionResponse> airtelCreateCollection(Map request) async {
-  return AirtelCollectionResponse.fromJson(await handleResponse(await buildHttpResponse('airtel/collections', method: HttpMethod.POST, request: request)));
-}
-
-Future<AirtelCollectionResponse> airtelGetCollectionStatus(String transactionId) async {
-  return AirtelCollectionResponse.fromJson(await handleResponse(await buildHttpResponse('airtel/collections/$transactionId', method: HttpMethod.GET)));
-}
-
-Future<MoovCollectionResponse> moovCreateCollection(Map request) async {
-  return MoovCollectionResponse.fromJson(await handleResponse(await buildHttpResponse('moov/collections', method: HttpMethod.POST, request: request)));
-}
-
-Future<MoovCollectionResponse> moovGetCollectionStatus(String transactionId) async {
-  return MoovCollectionResponse.fromJson(await handleResponse(await buildHttpResponse('moov/collections/$transactionId', method: HttpMethod.GET)));
-}
-
-Future<LDBaseResponse> saveCoinWallet(Map request) async {
-  return LDBaseResponse.fromJson(await handleResponse(await buildHttpResponse('save-coin-wallet', method: HttpMethod.POST, request: request)));
 }
 
 Future<LDBaseResponse> saveSOS(Map request) async {
@@ -414,13 +374,6 @@ Future<WithDrawListModel> getWithDrawList({int? page}) async {
 Future<RewardsListModel> getRewardsList({int? page}) async {
   return RewardsListModel.fromJson(await handleResponse(await buildHttpResponse(
     'reward-list?page=$page',
-    method: HttpMethod.GET,
-  )));
-}
-
-Future<CoinWalletListModel> getCoinWalletList({required int page}) async {
-  return CoinWalletListModel.fromJson(await handleResponse(await buildHttpResponse(
-    'coin-wallet-list?page=$page',
     method: HttpMethod.GET,
   )));
 }

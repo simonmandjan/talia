@@ -149,11 +149,6 @@ class DashBoardScreenState extends State<DashBoardScreen> with SingleTickerProvi
       schedule_ride_request = value.schedule_ride_request ?? [];
       notificationCount = value.all_unread_count;
 
-      // Save scratch card flag whenever API responds (not just when ride is active)
-      if (value.enable_scratch_card != null) {
-        sharedPref.setBool("ENABLE_SCRATCH_CARD", value.enable_scratch_card!);
-      }
-
       if (servicesListData == null) {
         sharedPref.remove(REMAINING_TIME);
         sharedPref.remove(IS_TIME);

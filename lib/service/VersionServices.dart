@@ -1,5 +1,8 @@
 import '../manage_imports.dart';
 
+// Fixed link: a store URL coming from the server could send users anywhere (App Review 5.6).
+const _appStoreUrl = 'https://apps.apple.com/app/id6829719824';
+
 class VersionService {
   getVersionData(context, value) async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
@@ -46,7 +49,7 @@ class VersionService {
               context: context,
               builder: (context) => UpdateAvailable(
                     force: true,
-                    storeUrl: value['appstore_url'].toString(),
+                    storeUrl: _appStoreUrl,
                   ),
               barrierDismissible: false);
         } else {
@@ -54,7 +57,7 @@ class VersionService {
           showDialog(
             context: context,
             builder: (context) =>
-                UpdateAvailable(storeUrl: value['appstore_url'].toString()),
+                UpdateAvailable(storeUrl: _appStoreUrl),
           );
         }
       } else {

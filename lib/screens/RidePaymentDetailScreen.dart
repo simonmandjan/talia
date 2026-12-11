@@ -34,17 +34,11 @@ class RidePaymentDetailScreenState extends State<RidePaymentDetailScreen> {
 
   num riderWalletBalance = 0;
 
-  bool canTopUp = false;
-
   @override
   void initState() {
     super.initState();
 
     init();
-    hasOnlinePayment().then((value) {
-      canTopUp = value;
-      if (mounted) setState(() {});
-    });
   }
 
   void init() async {
@@ -157,28 +151,12 @@ class RidePaymentDetailScreenState extends State<RidePaymentDetailScreen> {
         isPaymentDone = true;
         if (navigateDone == true) return;
         navigateDone = true;
-        if (sharedPref.getBool("ENABLE_SCRATCH_CARD") ?? false) {
-          Future.delayed(
-            Duration(seconds: 3),
-            () {
-              launchScreen(
-                  getContext,
-                  ScratchCouponScreen(
-                    coin_earnings: value.coinEarnings,
-                    ride_id: widget.rideId,
-                  ),
-                  isNewTask: true,
-                  pageRouteAnimation: PageRouteAnimation.SlideBottomTop);
-            },
-          );
-        } else {
-          Future.delayed(
-            Duration(seconds: 3),
-            () {
-              launchScreen(getContext, DashBoardScreen(), isNewTask: true, pageRouteAnimation: PageRouteAnimation.SlideBottomTop);
-            },
-          );
-        }
+        Future.delayed(
+          Duration(seconds: 3),
+          () {
+            launchScreen(getContext, DashBoardScreen(), isNewTask: true, pageRouteAnimation: PageRouteAnimation.SlideBottomTop);
+          },
+        );
       }
     }).catchError((error, s) {
       print("CheckError:::$error ::::$s");
@@ -312,33 +290,6 @@ class RidePaymentDetailScreenState extends State<RidePaymentDetailScreen> {
                                                   ),
                                                 )),
                                           ),
-                                          if (canTopUp) SizedBox(width: 16),
-                                          if (canTopUp) Expanded(
-                                            child: inkWellWidget(
-                                                onTap: () {
-                                                  isCashPayment = false;
-                                                  setState(() {});
-                                                },
-                                                child: Container(
-                                                  decoration: BoxDecoration(color: isCashPayment == false ? primaryColor : null, boxShadow: isCashPayment == false ? [BoxShadow(color: Colors.grey.shade400, spreadRadius: 1, blurRadius: 1)] : [], borderRadius: BorderRadius.circular(12)),
-                                                  padding: EdgeInsets.all(12),
-                                                  child: Row(
-                                                    mainAxisSize: MainAxisSize.min,
-                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                                    children: [
-                                                      ImageIcon(AssetImage(icCard), size: 20, color: isCashPayment == false ? Colors.white : Colors.grey),
-                                                      SizedBox(
-                                                        width: 8,
-                                                      ),
-                                                      Text(
-                                                        language.addMoney,
-                                                        style: boldTextStyle(color: isCashPayment == false ? Colors.white : Colors.grey),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                )),
-                                          ),
                                         ],
                                       ),
                                     ),
@@ -364,30 +315,8 @@ class RidePaymentDetailScreenState extends State<RidePaymentDetailScreen> {
                                       textStyle: boldTextStyle(color: Colors.white),
                                       color: primaryColor,
                                       onTap: () async {
-                                        if (isCashPayment == false) {
-                                          appStore.setLoading(true);
-                                          bool res = await launchScreen(context, PaymentScreen(amount: requiredAmount), pageRouteAnimation: PageRouteAnimation.SlideBottomTop);
-                                          if (res == true) {
-                                            await getWalletList(page: 1).then((value) {
-                                              appStore.setLoading(false);
-                                              if (value.walletBalance != null) balance = value.walletBalance!.totalAmount!;
-                                              payableAmount = paymentData!.totalAmount!;
-                                              requiredAmount = payableAmount! - balance!;
-                                              requiredAmount = requiredAmount! + 1;
-                                              setState(() {});
-                                              isShow = false;
-                                              rideRequest();
-                                            }).catchError((error) {
-                                              appStore.setLoading(false);
-                                              log(error.toString());
-                                            });
-                                          } else {
-                                            toast("Add MONEY");
-                                          }
-                                        } else {
-                                          isShow = false;
-                                          rideRequest();
-                                        }
+                                        isShow = false;
+                                        rideRequest();
                                       },
                                     )
                                   ],

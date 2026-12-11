@@ -77,14 +77,6 @@ class CarDetailWidgetState extends State<CarDetailWidget> {
               ),
               SizedBox(height: 8),
             ],
-            if (widget.service.coinsUsed != null && widget.service.coinsUsed! > 0) ...[
-              SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [Text(language.coins, style: primaryTextStyle(color: Colors.green)), printAmountWidgetForEstimate(amount: '${widget.service.coinsUsed!.toStringAsFixed(digitAfterDecimal)}', weight: FontWeight.normal, color: Colors.green, sign: "-")],
-              ),
-              SizedBox(height: 8),
-            ],
             Divider(),
             SizedBox(height: 8),
             Row(
@@ -136,14 +128,6 @@ class CarDetailWidgetState extends State<CarDetailWidget> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [Text(language.highDemandCharge, style: primaryTextStyle(color: Colors.red)), printAmountWidgetForEstimate(amount: '${widget.service.surgeAmount!.toStringAsFixed(digitAfterDecimal)}', weight: FontWeight.normal, color: Colors.red, sign: "+")],
               ),
-            ],
-            if (widget.service.coinsUsed != null && widget.service.coinsUsed! > 0) ...[
-              SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [Text(language.coins, style: primaryTextStyle(color: Colors.green)), printAmountWidgetForEstimate(amount: '${widget.service.coinsUsed!.toStringAsFixed(digitAfterDecimal)}', weight: FontWeight.normal, color: Colors.green, sign: "-")],
-              ),
-              SizedBox(height: 8),
             ],
             if (widget.service.discountAmount != null && widget.service.discountAmount! > 0) ...[
               SizedBox(height: 8),

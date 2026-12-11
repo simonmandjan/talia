@@ -17,7 +17,6 @@ class CurrentRequestModel {
   Driver? driver;
   Payment? payment;
   var all_unread_count;
-  bool? enable_scratch_card;
 
   CurrentRequestModel({
     this.id,
@@ -36,7 +35,6 @@ class CurrentRequestModel {
     this.service_marker,
     this.payment,
     this.all_unread_count,
-    this.enable_scratch_card,
   });
 
   CurrentRequestModel.fromJson(Map<String, dynamic> json) {
@@ -50,7 +48,6 @@ class CurrentRequestModel {
     status = json['status'];
     timezone = json['time_zone'];
     all_unread_count = int.tryParse(json['all_unread_count'].toString()) ?? 0;
-    enable_scratch_card = json['enable_scratch_card'] ?? false;
     ride_has_bids = json['ride_has_bids'];
     rideRequest = json['ride_request'] != null ? new OnRideRequest.fromJson(json['ride_request']) : null;
     onRideRequest = json['on_ride_request'] != null ? new OnRideRequest.fromJson(json['on_ride_request']) : null;
@@ -71,7 +68,6 @@ class CurrentRequestModel {
     data['status'] = this.status;
     data['time_zone'] = this.timezone;
     data['all_unread_count'] = this.all_unread_count;
-    data['enable_scratch_card'] = this.enable_scratch_card;
     if (this.rideRequest != null) {
       data['ride_request'] = this.rideRequest!.toJson();
     }

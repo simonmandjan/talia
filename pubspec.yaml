@@ -26,7 +26,6 @@ dependencies:
   nb_utils: ^7.1.8 # <-- Mis à jour avec la version stable recommandée par Flutter
 
   # UI
-  scratcher: ^2.5.0
   lottie: ^3.3.1
   flutter_rating_bar: ^4.0.1
   flutter_staggered_animations: ^1.1.1
