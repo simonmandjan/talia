@@ -77,7 +77,18 @@ workflows:
           # Drop any stale generated Flutter config (it can carry Windows paths); pub get regenerates it
           rm -f ios/Flutter/Generated.xcconfig ios/Flutter/flutter_export_environment.sh
           flutter pub get
-          cd ios && pod install
+          cd ios
+          # The CocoaPods CDN host (cdn.jsdelivr.net) failed to resolve on Codemagic in Dec 2026: fall back instead of failing.
+          if ! pod install; then
+            echo "CocoaPods CDN failed: pointing trunk at cdn.cocoapods.org and retrying"
+            pod repo remove trunk || true
+            pod repo add-cdn trunk https://cdn.cocoapods.org/
+            if ! pod install --repo-update; then
+              echo "CDN still failing: using the GitHub specs repo"
+              printf "source 'https://github.com/CocoaPods/Specs.git'\n" | cat - Podfile > Podfile.tmp && mv Podfile.tmp Podfile
+              pod install --repo-update
+            fi
+          fi
       - name: Set up code signing
         script: |
           keychain initialize
